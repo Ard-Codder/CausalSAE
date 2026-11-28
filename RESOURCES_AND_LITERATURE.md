@@ -59,6 +59,5 @@
 | 9 | google/gemma-3-4b-it | https://huggingface.co/google/gemma-3-4b-it |
 | 10 | Llama-3.1-8B-Instruct | https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct |
 | 11 | Llama Scope (frontpage) | https://huggingface.co/OpenMOSS-Team/Llama-Scope |
-| 12 | Llama Scope residual 8x (пример репо) | https://huggingface.co/fnlp/Llama3_1-8B-Base-LXR-8x |
-| 13 | SAELens (GitHub) | https://github.com/decoderesearch/SAELens |
-| 14 | SAELens (docs / pretrained) | https://decoderesearch.github.io/SAELens/ |
+| 12 | SAELens (GitHub) | https://github.com/decoderesearch/SAELens |
+| 13 | SAELens (docs / pretrained) | https://decoderesearch.github.io/SAELens/ |
