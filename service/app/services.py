@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.concepts import CONCEPTS, concepts_for
 from app.config import Settings
-from app.profiles import ModelProfile
 from app.ml.runtime import Runtime
 from app.models import Experiment
+from app.profiles import ModelProfile
 from app.repositories import create_experiment, delete_experiment, get_experiment, list_experiments
 from app.schemas import (
     BestDetectionRow,
@@ -21,7 +21,6 @@ from app.schemas import (
     ExperimentOut,
     ExperimentOutput,
     GapRow,
-    HypothesisResult,
     HypothesesBlock,
 )
 

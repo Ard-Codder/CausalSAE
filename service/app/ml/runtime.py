@@ -110,7 +110,7 @@ class StubRuntime:
         self.settings = settings
         self.profile = profile or settings.profile
         self.ready = False
-        self.detail = "stub runtime"
+        self.detail: str | None = "stub runtime"
         self.device = "stub"
 
     def load(self) -> None:
@@ -171,9 +171,9 @@ class RealRuntime:
         self.ready = False
         self.detail: str | None = "not loaded"
         self.device = settings.device
-        self.tokenizer = None
-        self.model = None
-        self.blocks = None
+        self.tokenizer: Any = None
+        self.model: Any = None
+        self.blocks: Any = None
         self.saes: dict[int, Any] = {}
         self.bundles: dict[str, dict] = {}
         self.probes: dict[str, dict] = {}
@@ -347,7 +347,8 @@ class RealRuntime:
             meta = self.cache_root / concept / "meta.json"
             if not meta.exists():
                 raise FileNotFoundError(
-                    f"Activation cache missing: {meta}. Build cache {self.profile.cache_name} for profile {self.profile.id}."
+                    "Activation cache missing: "
+                    f"{meta}. Build cache {self.profile.cache_name} for profile {self.profile.id}."
                 )
 
     def _load_sae(self, layer: int, device: str):

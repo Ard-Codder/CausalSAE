@@ -4,7 +4,7 @@
 
 ## Чекпоинт 4: FastAPI-сервис
 
-Сервис detection/steering лежит в [`service/`](service/). Подробности запуска, JWT и тестов — в [`service/README.md`](service/README.md).
+Сервис detection/steering лежит в [`service/`](service/). Подробности запуска, JWT, тестов, `ruff` и `mypy` — в [`service/README.md`](service/README.md).
 
 ```bash
 cd service

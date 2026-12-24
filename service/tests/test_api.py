@@ -1,9 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
-from fastapi.testclient import TestClient
-
 from app.config import get_settings
+from fastapi.testclient import TestClient
 
 
 def test_info(client: TestClient):
@@ -52,7 +51,10 @@ def test_detect_validation_422(client: TestClient):
     assert r.status_code == 422
     r2 = client.post("/detect", json={"text": "hello", "concept": "emotion"})
     assert r2.status_code == 422
-    r3 = client.post("/steer", json={"prompt": "hi", "concept": "amazon", "strength": 99, "layer": 18, "mode": "amplify"})
+    r3 = client.post(
+        "/steer",
+        json={"prompt": "hi", "concept": "amazon", "strength": 99, "layer": 18, "mode": "amplify"},
+    )
     assert r3.status_code == 422
 
 
@@ -61,6 +63,18 @@ def test_protected_without_token_401(client: TestClient):
     eid = created["experiment_id"]
     r = client.delete(f"/experiments/{eid}")
     assert r.status_code == 401
+    still = client.get(f"/experiments/{eid}")
+    assert still.status_code == 200
+
+
+def test_protected_viewer_forbidden_403(client: TestClient, viewer_token: str):
+    created = client.post("/detect", json={"text": "ok item", "concept": "amazon"}).json()
+    eid = created["experiment_id"]
+    forbidden = client.delete(
+        f"/experiments/{eid}",
+        headers={"Authorization": f"Bearer {viewer_token}"},
+    )
+    assert forbidden.status_code == 403
     still = client.get(f"/experiments/{eid}")
     assert still.status_code == 200
 
@@ -79,7 +93,7 @@ def test_invalid_and_expired_token_401(client: TestClient):
             "sub": "1",
             "username": "demo",
             "role": "admin",
-            "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+            "exp": datetime.now(UTC) - timedelta(minutes=1),
         },
         settings.jwt_secret,
         algorithm=settings.jwt_algorithm,

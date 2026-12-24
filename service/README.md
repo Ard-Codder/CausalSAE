@@ -1,4 +1,4 @@
-# CausalSAE API (ДЗ FastAPI + CP4)
+# CausalSAE API (Check4 + PRO, инструменты разработки)
 
 Сервис отдаёт detection/steering для годового проекта CausalSAE.
 
@@ -216,9 +216,11 @@ curl "http://localhost:8000/experiments?limit=2&offset=2&concept=amazon&status=d
 cd service
 uv sync --group dev
 uv run pytest -q
+uv run ruff check app tests
+uv run mypy app tests
 ```
 
-Покрыты: `GET /info`, основной `POST /detect` и `POST /forward`, `422`, `401` без токена, неверный и просроченный JWT, Check4-маршруты, пагинация, DELETE, `GET /models` и заполненные описания OpenAPI.
+Покрыты: `GET /info`, основной `POST /detect` и `POST /forward`, `422`, `401` без токена, `403` для viewer, неверный и просроченный JWT, Check4-маршруты, пагинация, DELETE, `GET /models` и заполненные описания OpenAPI. Для PRO также должны чисто проходить `ruff` и `mypy`.
 
 ## Как связан один запрос `POST /steer`
 

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
@@ -30,13 +30,13 @@ def create_access_token(user: User, settings: Settings) -> tuple[str, int]:
         "sub": str(user.id),
         "username": user.username,
         "role": user.role,
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes),
+        "exp": datetime.now(UTC) + timedelta(minutes=settings.jwt_expire_minutes),
     }
     token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
     return token, expires_in
 
 
-def decode_token(token: str, settings: Settings) -> dict:
+def decode_token(token: str, settings: Settings) -> dict[str, object]:
     try:
         return jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
     except jwt.ExpiredSignatureError as exc:
@@ -54,7 +54,7 @@ def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
     payload = decode_token(creds.credentials, settings)
     try:
-        user_id = int(payload.get("sub"))
+        user_id = int(str(payload.get("sub")))
     except (TypeError, ValueError) as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token") from exc
     user = db.get(User, user_id)

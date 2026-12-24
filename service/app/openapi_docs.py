@@ -9,7 +9,10 @@ OPENAPI_TAGS = [
     },
     {
         "name": "models",
-        "description": "Карточка единственной модели Qwen. Переключать профиль не нужно: сервис всегда работает на qwen.",
+        "description": (
+            "Карточка единственной модели Qwen. "
+            "Переключать профиль не нужно: сервис всегда работает на qwen."
+        ),
     },
     {
         "name": "ml",
@@ -30,7 +33,8 @@ APP_DESCRIPTION = """
 ## Как пользоваться Swagger
 
 1. Откройте `/docs`.
-2. Публичные маршруты можно вызывать сразу: `GET /info`, `GET /health`, `POST /forward`, `POST /detect`, `GET /experiments`.
+2. Публичные маршруты можно вызывать сразу: `GET /info`, `GET /health`,
+   `POST /forward`, `POST /detect`, `GET /experiments`.
 3. Для защищённых маршрутов сначала выполните `POST /auth/login` с телом `{"username":"demo","password":"demo-pass"}`.
 4. Нажмите **Authorize**, вставьте `access_token` без слова Bearer.
 5. После этого доступны `POST /experiments` и `DELETE /experiments/{id}`.
@@ -41,10 +45,14 @@ APP_DESCRIPTION = """
 Пока `GET /health` возвращает `model_ready=false`, маршруты inference отвечают `503`.
 """.strip()
 
-RESP_401 = {401: {"description": "Нет токена, токен неверный или просрочен."}}
-RESP_403 = {403: {"description": "Пользователь вошёл, но роль viewer не может менять данные."}}
-RESP_404 = {404: {"description": "Запись или артефакт не найдены."}}
-RESP_422 = {422: {"description": "Ошибка валидации входных данных."}}
-RESP_503 = {503: {"description": "Модель ещё загружается или кэш/веса недоступны."}}
-RESP_AUTH = {**RESP_401, **RESP_403}
-RESP_ML = {**RESP_422, **RESP_503}
+OpenApiResponses = dict[int | str, dict[str, str]]
+
+RESP_401: OpenApiResponses = {401: {"description": "Нет токена, токен неверный или просрочен."}}
+RESP_403: OpenApiResponses = {
+    403: {"description": "Пользователь вошёл, но роль viewer не может менять данные."}
+}
+RESP_404: OpenApiResponses = {404: {"description": "Запись или артефакт не найдены."}}
+RESP_422: OpenApiResponses = {422: {"description": "Ошибка валидации входных данных."}}
+RESP_503: OpenApiResponses = {503: {"description": "Модель ещё загружается или кэш/веса недоступны."}}
+RESP_AUTH: OpenApiResponses = {**RESP_401, **RESP_403}
+RESP_ML: OpenApiResponses = {**RESP_422, **RESP_503}

@@ -54,10 +54,11 @@ def create_app() -> FastAPI:
 
     @app.get("/docs", include_in_schema=False)
     def swagger_docs() -> HTMLResponse:
-        html = get_swagger_ui_html(
+        raw = get_swagger_ui_html(
             openapi_url=app.openapi_url or "/openapi.json",
             title=f"{app.title} - Swagger UI",
-        ).body.decode("utf-8")
+        ).body
+        html = bytes(raw).decode("utf-8")
         html = html.replace(
             "</head>",
             "<style>html,body,.swagger-ui{background:#fff;color:#3b4151;}</style></head>",
