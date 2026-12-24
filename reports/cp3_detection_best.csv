@@ -1,0 +1,7 @@
+set,family,model,layer,agg,C,top_k,val_roc_auc,val_f1,test_roc_auc,test_f1,n_features_used
+refusal,dense,LogReg-L2-residual_mean,18,mean,0.5,,1.0,1.0,1.0,1.0,2048
+refusal,sae,LogReg-L1-sae,12,last,1.0,2048.0,1.0,1.0,1.0,0.9873417721518988,420
+refusal,text,SentenceEmb-LogReg,-1,-,1.0,,1.0,0.9880952380952381,0.9998565691336775,0.9940119760479041,
+amazon,sae,LogReg-L1-sae,18,last,0.5,2048.0,0.9909250000000001,0.9552238805970149,0.9885,0.9601990049751243,367
+amazon,dense,DiffMean-residual,18,last,,,0.9883749999999999,0.955,0.9916250000000001,0.9701492537313433,all
+amazon,text,TFIDF-LogReg,-1,-,1.0,,0.948478,0.8793363499245852,0.9486457500000002,0.8771842236645032,

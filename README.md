@@ -2,6 +2,28 @@
 
 Исследовательский проект по интерпретируемому управлению поведением языковых моделей с помощью Sparse Autoencoders (SAE).
 
+## Чекпоинт 4: FastAPI-сервис
+
+Сервис detection/steering лежит в [`service/`](service/). Подробности запуска, JWT и тестов — в [`service/README.md`](service/README.md).
+
+```bash
+cd service
+copy .env.example .env
+docker compose up --build
+```
+
+На Linux/macOS вместо `copy` используйте `cp .env.example .env`. Файл `.env` желателен, но Compose стартует и без него. Кэш активаций и CSV уже в репозитории. При первом запуске контейнер скачает веса Qwen и SAE.
+
+- API: [http://localhost:8000](http://localhost:8000)
+- Swagger: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Streamlit-демо: [http://localhost:8501](http://localhost:8501)
+
+Пример запроса:
+
+```bash
+curl -X POST http://localhost:8000/forward -H "Content-Type: application/json" -d "{\"text\":\"This product is great\",\"concept\":\"amazon\"}"
+```
+
 ## О проекте
 
 Большие языковые модели кодируют различные свойства текста во внутренних активациях. Sparse Autoencoders позволяют представить плотные активации модели в виде набора разреженных признаков.
@@ -155,4 +177,4 @@
 
 ## Статус
 
-Проект находится на этапе планирования и подготовки первых экспериментов.
+Исследовательская часть CP2–CP3 выполнена. Для чекпоинта 4 реализован FastAPI-сервис в `service/`.
