@@ -8,11 +8,11 @@
 
 ```bash
 cd service
-copy .env.example .env
+python3 init_env.py  # только при первом запуске
 docker compose up --build
 ```
 
-На Linux/macOS вместо `copy` используйте `cp .env.example .env`. Файл `.env` желателен, но Compose стартует и без него. Кэш активаций и CSV уже в репозитории. При первом запуске контейнер скачает веса Qwen и SAE.
+На Windows используйте `py init_env.py`. Скрипт создаёт локальный `.env` с ключом JWT и паролями. Для Steering войдите с `DEMO_USERNAME` и `DEMO_PASSWORD` из этого файла. Для существующей БД сохраните её пароль в `POSTGRES_PASSWORD`. Кэш активаций и CSV уже в репозитории. При первом запуске контейнер скачает веса Qwen и SAE.
 
 - API: [http://localhost:8000](http://localhost:8000)
 - Swagger: [http://localhost:8000/docs](http://localhost:8000/docs)
