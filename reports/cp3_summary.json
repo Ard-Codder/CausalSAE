@@ -1,0 +1,178 @@
+{
+  "model": "Qwen/Qwen3.5-2B-Base",
+  "sae_release": "qwen-scope-3.5-2b-base-w32k-l100",
+  "layers": [
+    6,
+    12,
+    18
+  ],
+  "focus": [
+    "amazon",
+    "refusal"
+  ],
+  "cache_n": {
+    "amazon": 2000,
+    "refusal": 800
+  },
+  "gaps": [
+    {
+      "set": "amazon",
+      "sentence_emb": 0.95114125,
+      "char_tfidf": 0.93836475,
+      "dense": 0.9916250000000001,
+      "sae": 0.9885,
+      "sae_minus_sentence": 0.037358749999999996,
+      "sae_minus_char": 0.050135250000000076,
+      "sae_minus_dense": -0.0031250000000000444,
+      "best_sae_layer": 18
+    },
+    {
+      "set": "refusal",
+      "sentence_emb": 0.9998565691336775,
+      "char_tfidf": 0.9992828456683878,
+      "dense": 1.0,
+      "sae": 1.0,
+      "sae_minus_sentence": 0.00014343086632251367,
+      "sae_minus_char": 0.0007171543316122353,
+      "sae_minus_dense": 0.0,
+      "best_sae_layer": 12
+    }
+  ],
+  "stability": [
+    {
+      "set": "amazon",
+      "layer": 18,
+      "agg": "last",
+      "point_auc": 0.9885,
+      "boot_mean": 0.9871209594282881,
+      "ci95_lo": 0.977037849310777,
+      "ci95_hi": 0.99718862928516
+    },
+    {
+      "set": "refusal",
+      "layer": 12,
+      "agg": "last",
+      "point_auc": 1.0,
+      "boot_mean": 1.0,
+      "ci95_lo": 1.0,
+      "ci95_hi": 1.0
+    }
+  ],
+  "hypotheses": {
+    "H4": {
+      "pass": true,
+      "prompt": 0.5420475949417388,
+      "diffmean": 0.510470720584879,
+      "sae_top5": 0.4210142146279295
+    },
+    "H5": {
+      "pass": false,
+      "sae_top5": 0.4210142146279295,
+      "random": 0.4478058148112733
+    },
+    "H6": {
+      "pass": true,
+      "diffmean": 0.510470720584879,
+      "sae_single": 0.3820639660437221
+    },
+    "H7": {
+      "pass": false,
+      "L12_score": 0.4327262756885824,
+      "L18_score": 0.510470720584879,
+      "L12_rep": 0.4750210693205718,
+      "L18_rep": 0.217010170181126,
+      "L12_ttr": 0.7074944338962417,
+      "L18_ttr": 0.8812386959445784
+    }
+  },
+  "best_detection": [
+    {
+      "set": "refusal",
+      "family": "dense",
+      "model": "LogReg-L2-residual_mean",
+      "layer": 18,
+      "agg": "mean",
+      "C": 0.5,
+      "top_k": null,
+      "val_roc_auc": 1.0,
+      "val_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_f1": 1.0,
+      "n_features_used": 2048
+    },
+    {
+      "set": "refusal",
+      "family": "sae",
+      "model": "LogReg-L1-sae",
+      "layer": 12,
+      "agg": "last",
+      "C": 1.0,
+      "top_k": 2048.0,
+      "val_roc_auc": 1.0,
+      "val_f1": 1.0,
+      "test_roc_auc": 1.0,
+      "test_f1": 0.9873417721518988,
+      "n_features_used": 420
+    },
+    {
+      "set": "refusal",
+      "family": "text",
+      "model": "SentenceEmb-LogReg",
+      "layer": -1,
+      "agg": "-",
+      "C": 1.0,
+      "top_k": null,
+      "val_roc_auc": 1.0,
+      "val_f1": 0.9880952380952381,
+      "test_roc_auc": 0.9998565691336775,
+      "test_f1": 0.9940119760479041,
+      "n_features_used": null
+    },
+    {
+      "set": "amazon",
+      "family": "sae",
+      "model": "LogReg-L1-sae",
+      "layer": 18,
+      "agg": "last",
+      "C": 0.5,
+      "top_k": 2048.0,
+      "val_roc_auc": 0.9909250000000001,
+      "val_f1": 0.9552238805970149,
+      "test_roc_auc": 0.9885,
+      "test_f1": 0.9601990049751243,
+      "n_features_used": 367
+    },
+    {
+      "set": "amazon",
+      "family": "dense",
+      "model": "DiffMean-residual",
+      "layer": 18,
+      "agg": "last",
+      "C": null,
+      "top_k": null,
+      "val_roc_auc": 0.9883749999999999,
+      "val_f1": 0.955,
+      "test_roc_auc": 0.9916250000000001,
+      "test_f1": 0.9701492537313433,
+      "n_features_used": "all"
+    },
+    {
+      "set": "amazon",
+      "family": "text",
+      "model": "TFIDF-LogReg",
+      "layer": -1,
+      "agg": "-",
+      "C": 1.0,
+      "top_k": null,
+      "val_roc_auc": 0.948478,
+      "val_f1": 0.8793363499245852,
+      "test_roc_auc": 0.9486457500000002,
+      "test_f1": 0.8771842236645032,
+      "n_features_used": null
+    }
+  ],
+  "ranking_overlap_coef_vs_d": {
+    "amazon": 0.48148148148148145,
+    "refusal": 0.48148148148148145
+  }
+}

@@ -1,0 +1,63 @@
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+service/.env
+service/.env.*
+!service/.env.example
+
+# Model weights and heavy artifacts
+*.safetensors
+*.pt
+*.bin
+*.ckpt
+*.h5
+*.onnx
+
+# Activation cache: ignore by default, keep only CP4 runtime files.
+# Parent directories must be un-ignored, otherwise Git cannot see the files.
+data/cache/**
+!data/cache/**/
+!data/cache/**/.gitkeep
+!data/cache/activations/qwen35_cp3/amazon/meta.json
+!data/cache/activations/qwen35_cp3/amazon/residual_last.npz
+!data/cache/activations/qwen35_cp3/amazon/sae_features.npz
+!data/cache/activations/qwen35_cp3/refusal/meta.json
+!data/cache/activations/qwen35_cp3/refusal/residual_last.npz
+!data/cache/activations/qwen35_cp3/refusal/sae_features.npz
+
+# Unused cache leftovers, if they reappear locally
+**/residual_mean.npz
+**/sae_mean.npz
+
+# PairGuard results
+pairguard/results/
+
+# Experiment tracking
+mlruns/
+wandb/
+outputs/
+lightning_logs/
+
+# Service local db
+*.db
+service/.venv/
+service/.pytest_cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
