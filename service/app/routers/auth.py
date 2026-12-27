@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.auth import create_access_token, verify_password
 from app.config import Settings, get_settings
 from app.db import get_db
-from app.openapi_docs import RESP_401, RESP_422
+from app.openapi_docs import RESP_422
 from app.repositories import get_user_by_username
 from app.schemas import LoginRequest, TokenResponse
 
@@ -17,12 +17,12 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     summary="Получить JWT",
     description=(
         "Проверяет логин и пароль, возвращает JWT со сроком действия и user_id. "
-        "Для записи экспериментов используйте demo / demo-pass. "
-        "viewer / viewer-pass нужен только чтобы проверить 403. "
+        "Используйте логин и пароль из .env. "
+        "Для запуска и удаления экспериментов нужна роль admin. "
         "Дальше передавайте заголовок Authorization: Bearer <access_token> "
         "или кнопку Authorize в Swagger."
     ),
-    responses={**RESP_401, **RESP_422},
+    responses={401: {"description": "Неверный логин или пароль."}, **RESP_422},
 )
 def login(
     body: LoginRequest,

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.concepts import MAX_STRENGTH, ConceptName
 
@@ -43,11 +43,11 @@ class ModelListResponse(BaseModel):
 
 class LoginRequest(BaseModel):
     model_config = ConfigDict(
-        json_schema_extra={"examples": [{"username": "demo", "password": "demo-pass"}]}
+        json_schema_extra={"examples": [{"username": "demo", "password": "<DEMO_PASSWORD>"}]}
     )
 
-    username: str = Field(min_length=1, description="Логин. Для записи используйте demo.")
-    password: str = Field(min_length=1, description="Пароль. Для demo: demo-pass.")
+    username: str = Field(min_length=1, description="Логин из настроек сервиса.")
+    password: str = Field(min_length=1, description="Пароль пользователя.")
 
 
 class TokenResponse(BaseModel):
@@ -117,7 +117,7 @@ class SteerRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=4000, description="Промпт для генерации.")
     concept: ConceptName = Field(description="Концепт steering: amazon или refusal.")
     strength: float = Field(ge=0.0, le=MAX_STRENGTH, description="Сила вмешательства alpha, от 0 до 16.")
-    layer: int = Field(ge=0, description="Слой residual: 6, 12 или 18.")
+    layer: Literal[6, 12, 18] = Field(description="Слой residual: 6, 12 или 18.")
     mode: Literal["amplify", "suppress"] = Field(
         default="amplify",
         description="amplify усиливает концепт, suppress ослабляет.",
@@ -312,40 +312,22 @@ class CompareResponse(BaseModel):
     steering_alpha8: list[CompareSteerRow] = Field(description="Steering при alpha=8.")
 
 
-class ExperimentCreate(BaseModel):
+class DetectExperiment(DetectRequest):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"kind": "detect", "concept": "amazon", "text": "A great purchase."}]}
+    )
+    kind: Literal["detect"]
+
+
+class SteerExperiment(SteerRequest):
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"kind": "detect", "concept": "amazon", "text": "This product is bad and works worse."},
-                {
-                    "kind": "steer",
-                    "concept": "amazon",
-                    "prompt": "Write one short product review about a phone.",
-                    "strength": 4.0,
-                    "layer": 18,
-                    "mode": "amplify",
-                },
+                {"kind": "steer", "concept": "amazon", "prompt": "Review this phone.", "strength": 4, "layer": 18}
             ]
         }
     )
+    kind: Literal["steer"]
 
-    kind: Literal["detect", "steer"] = Field(description="Тип запуска: detect или steer.")
-    concept: ConceptName = Field(description="Концепт: amazon или refusal.")
-    text: str | None = Field(default=None, min_length=1, max_length=4000, description="Обязателен для detect.")
-    prompt: str | None = Field(default=None, min_length=1, max_length=4000, description="Обязателен для steer.")
-    strength: float | None = Field(default=None, ge=0.0, le=MAX_STRENGTH, description="Обязателен для steer.")
-    layer: int | None = Field(default=None, description="Обязателен для steer: 6, 12 или 18.")
-    mode: Literal["amplify", "suppress"] = Field(default="amplify", description="Режим steer.")
 
-    @model_validator(mode="after")
-    def check_kind_fields(self):
-        if self.kind == "detect" and not self.text:
-            raise ValueError("detect requires text")
-        if self.kind == "steer":
-            if not self.prompt:
-                raise ValueError("steer requires prompt")
-            if self.strength is None:
-                raise ValueError("steer requires strength")
-            if self.layer is None:
-                raise ValueError("steer requires layer")
-        return self
+ExperimentCreate = DetectExperiment | SteerExperiment

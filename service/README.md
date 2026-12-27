@@ -18,14 +18,14 @@
 - `GET /concepts` — концепты `amazon` и `refusal`
 - `GET /models` — карточка единственной модели Qwen
 - `POST /detect` и `POST /forward` — вероятность концепта + top SAE features
-- `POST /steer` — генерация с intervention
+- `POST /steer` — управляемая генерация по JWT администратора
 - `GET /metrics` — сохранённые метрики CP3
 - `GET /models/compare?concept=amazon` — сравнение detection/steering методов
 - `GET /features/{feature_id}` — статистики SAE-признака
 - `GET /experiments` — история с `limit`, `offset`, фильтром `concept`/`status`/`model`; в записи есть `dataset` и `dataset_version`
 - `GET /experiments/{id}` и `GET /experiments/{id}/metrics`
 - `POST /auth/login` — JWT
-- `POST /experiments` — запуск detect/steer по JWT
+- `POST /experiments` — запуск detect/steer по JWT администратора
 - `DELETE /experiments/{id}` — удаление по JWT (только admin)
 
 В Swagger: `POST /auth/login` → скопировать `access_token` → **Authorize**. Публичные вызовы токен не требуют.
@@ -72,15 +72,17 @@ HF_CACHE_BIND=C:/Users/<user>/.cache/huggingface
 
 ```bash
 cd service
-cp .env.example .env
+python3 init_env.py  # один раз перед первым запуском
 docker compose up --build
 ```
 
-На Windows: `copy .env.example .env`. Compose может стартовать и без `.env`: тогда берутся значения по умолчанию из `docker-compose.yml` и `.env.example`. Для своего `JWT_SECRET` файл всё же лучше создать.
+В Windows выполните `py init_env.py`. Скрипт создаёт локальный `.env` из `.env.example` и генерирует независимые секреты. При наличии `.env` он завершится без перезаписи.
+
+Если обновляете старую установку, задайте в `.env` случайный `JWT_SECRET` длиной от 32 символов, пароли `DEMO_PASSWORD` и `VIEWER_PASSWORD` до 72 байт UTF-8 и `POSTGRES_PASSWORD`. Для существующего тома `pgdata` укажите действующий пароль PostgreSQL. Для новой базы используйте пароль из URL-безопасных символов. При смене паролей пользователей пересоздайте API через `docker compose up -d --force-recreate api`. Уже выданные JWT действуют до истечения срока или смены ключа.
 
 Приложение: http://localhost:8000  
 Демо: http://localhost:8501  
-Postgres: localhost:5432 (`causalsae` / `causalsae`)
+Postgres: localhost:5432 (пользователь `causalsae`, пароль из `POSTGRES_PASSWORD`)
 
 По умолчанию в контейнере `DEVICE=cpu` и `MODEL_LOAD=true`: поднимается живая Qwen, не stub. Пока модель грузится, `GET /health` вернёт `model_ready=false`, а `/detect` `/forward` `/steer` — 503.
 
@@ -159,8 +161,7 @@ uv run python -m app.seed
 ```bash
 cd service
 uv sync --group dev
-# Windows PowerShell:
-$env:DATABASE_URL="postgresql+psycopg://causalsae:causalsae@localhost:5432/causalsae"
+# Проверьте DATABASE_URL в .env перед миграцией.
 uv run alembic upgrade head
 uv run python -m app.seed
 ```
@@ -169,10 +170,12 @@ Seed создаёт пользователей `demo`/`viewer` и импорти
 
 ## JWT
 
+В Swagger откройте `POST /auth/login` и подставьте `DEMO_USERNAME` и `DEMO_PASSWORD` из `.env`. Скопируйте `access_token` в **Authorize**. Для проверки роли viewer используйте `VIEWER_USERNAME` и `VIEWER_PASSWORD`. В примере curl замените плейсхолдер паролем администратора.
+
 ```bash
 curl -X POST http://localhost:8000/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"demo","password":"demo-pass"}'
+  -d '{"username":"demo","password":"<DEMO_PASSWORD>"}'
 ```
 
 Дальше: `Authorization: Bearer <access_token>`.
@@ -224,17 +227,17 @@ uv run mypy app tests
 
 ## Как связан один запрос `POST /steer`
 
-1. FastAPI принимает JSON и валидирует его схемой `SteerRequest` (Pydantic v2). Ошибка диапазона `strength` или неизвестный `concept` → 422.
+1. FastAPI проверяет JWT администратора через `Depends(require_admin)`, принимает JSON и валидирует его схемой `SteerRequest` (Pydantic v2). Ошибка диапазона `strength` или неизвестный `concept` → 422.
 2. Роут `steer()` не открывает БД сам: сессия приходит через `Depends(get_db)`, runtime модели — через `Depends(get_runtime)`.
 3. `services.run_steer` проверяет, что модель загружена и слой разрешён для активного профиля, затем вызывает `runtime.steer(...)`.
 4. Runtime ставит hook на слой, генерирует текст, считает clf/TTR/repetition.
 5. Результат пишется в таблицу `experiments` через SQLAlchemy и возвращается как `SteerResponse`.
 
-`POST /experiments` и `DELETE /experiments/{id}` требуют JWT через `Depends(require_admin)`.
+`POST /steer`, `POST /experiments` и `DELETE /experiments/{id}` требуют JWT через `Depends(require_admin)`.
 
 ## Streamlit
 
-В Docker UI поднимается вместе с API. Слои 6/12/18 берутся из профиля Qwen. Detect и Steer вызывают `/detect` и `/steer`.
+В Docker UI поднимается вместе с API. Слои 6/12/18 берутся из профиля Qwen. Detect доступен публично. Для Steer войдите в боковой панели с учётными данными администратора из `.env`. Публичные `/detect` и `/forward` записывают прогнозы в историю без автора.
 
 Локально:
 

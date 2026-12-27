@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy.orm import Session
 
-from app.auth import hash_password
+from app.auth import hash_password, verify_password
 from app.config import Settings, get_settings
 from app.db import SessionLocal
 from app.models import Experiment, User
@@ -22,6 +22,8 @@ def ensure_users(db: Session, settings: Settings) -> None:
             db.add(User(username=username, password_hash=hash_password(password), role=role))
         else:
             user.role = role
+            if not verify_password(password, user.password_hash):
+                user.password_hash = hash_password(password)
     db.commit()
 
 

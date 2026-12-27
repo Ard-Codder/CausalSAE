@@ -46,13 +46,14 @@ def test_forward_main_scenario(client: TestClient):
     assert got.json()["dataset_version"] == "cp3"
 
 
-def test_detect_validation_422(client: TestClient):
+def test_detect_validation_422(client: TestClient, admin_token: str):
     r = client.post("/detect", json={"text": "", "concept": "amazon"})
     assert r.status_code == 422
     r2 = client.post("/detect", json={"text": "hello", "concept": "emotion"})
     assert r2.status_code == 422
     r3 = client.post(
         "/steer",
+        headers={"Authorization": f"Bearer {admin_token}"},
         json={"prompt": "hi", "concept": "amazon", "strength": 99, "layer": 18, "mode": "amplify"},
     )
     assert r3.status_code == 422
@@ -127,7 +128,7 @@ def test_pagination_and_filters(client: TestClient):
 
 
 def test_delete_requires_admin_and_persists(client: TestClient, admin_token: str, viewer_token: str):
-    created = client.post("/steer", json={
+    created = client.post("/steer", headers={"Authorization": f"Bearer {admin_token}"}, json={
         "prompt": "Write a short review of the headphones.",
         "concept": "amazon",
         "strength": 2,

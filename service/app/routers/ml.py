@@ -1,12 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from app.auth import require_admin
 from app.concepts import CONCEPTS, ConceptName
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.deps import get_runtime
 from app.ml.runtime import Runtime
-from app.openapi_docs import RESP_404, RESP_ML
+from app.models import User
+from app.openapi_docs import RESP_404, RESP_AUTH, RESP_ML
 from app.schemas import (
     CompareResponse,
     DetectRequest,
@@ -66,15 +68,16 @@ def forward(
     description=(
         "Генерирует текст с вмешательством в residual выбранного слоя. "
         "layer должен быть 6, 12 или 18; strength от 0 до 16. "
-        "Результат сохраняется в experiments. Токен не нужен."
+        "Результат сохраняется в experiments с автором. Нужен JWT роли admin."
     ),
-    responses=RESP_ML,
+    responses={**RESP_AUTH, **RESP_ML},
 )
 def steer(
     body: SteerRequest,
     db: Session = Depends(get_db),
     runtime: Runtime = Depends(get_runtime),
     settings: Settings = Depends(get_settings),
+    user: User = Depends(require_admin),
 ) -> SteerResponse:
     return SteerResponse(
         **run_steer(
@@ -86,6 +89,7 @@ def steer(
             body.strength,
             body.layer,
             body.mode,
+            user_id=user.id,
         )
     )
 

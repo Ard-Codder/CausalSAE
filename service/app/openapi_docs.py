@@ -5,7 +5,7 @@ OPENAPI_TAGS = [
     },
     {
         "name": "auth",
-        "description": "Выдача JWT. Логин demo / demo-pass даёт роль admin, viewer / viewer-pass — роль viewer.",
+        "description": "Выдача JWT. DEMO_USERNAME получает роль admin, VIEWER_USERNAME — viewer.",
     },
     {
         "name": "models",
@@ -35,9 +35,9 @@ APP_DESCRIPTION = """
 1. Откройте `/docs`.
 2. Публичные маршруты можно вызывать сразу: `GET /info`, `GET /health`,
    `POST /forward`, `POST /detect`, `GET /experiments`.
-3. Для защищённых маршрутов сначала выполните `POST /auth/login` с телом `{"username":"demo","password":"demo-pass"}`.
+3. Для защищённых маршрутов сначала выполните `POST /auth/login` с логином и паролем из `.env`.
 4. Нажмите **Authorize**, вставьте `access_token` без слова Bearer.
-5. После этого доступны `POST /experiments` и `DELETE /experiments/{id}`.
+5. Роли admin доступны `POST /steer`, `POST /experiments` и `DELETE /experiments/{id}`.
 
 `POST /forward` и `POST /detect` принимают один и тот же JSON и возвращают вероятность концепта.
 Для `amazon` сервис сам оборачивает сырой отзыв в тот же prompt, на котором обучался probe CP3.

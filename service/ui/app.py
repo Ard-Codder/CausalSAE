@@ -79,6 +79,10 @@ def api_post(path: str, payload: dict, timeout: float = 180.0, token: str | None
     headers = {"Authorization": f"Bearer {token}"} if token else None
     with httpx.Client(timeout=timeout) as client:
         r = client.post(f"{API_URL}{path}", json=payload, headers=headers)
+        if r.status_code == 401 and token:
+            st.session_state.pop("admin_token", None)
+            st.session_state.steer_result = {"error": "Войдите заново для запуска Steering."}
+            st.rerun()
         if r.status_code >= 400:
             raise RuntimeError(f"{r.status_code}: {r.text}")
         return r.json()
@@ -146,7 +150,26 @@ with st.sidebar:
         height=90,
     )
     do_detect = st.button("Detect", use_container_width=True)
-    do_steer = st.button("Steer", use_container_width=True)
+    st.markdown("### Доступ к Steering")
+    if "admin_token" in st.session_state:
+        if st.button("Выйти"):
+            del st.session_state.admin_token
+            st.rerun()
+    else:
+        with st.form("login", clear_on_submit=True):
+            username = st.text_input("Логин", value="demo")
+            password = st.text_input("Пароль", type="password")
+            if st.form_submit_button("Войти"):
+                try:
+                    login = api_post("/auth/login", {"username": username, "password": password})
+                    if login["role"] == "admin":
+                        st.session_state.admin_token = login["access_token"]
+                        st.rerun()
+                    else:
+                        st.warning("Для Steering нужна роль admin.")
+                except (httpx.HTTPError, RuntimeError):
+                    st.error("Не удалось войти. Проверьте логин, пароль и доступность API.")
+    do_steer = st.button("Steer", disabled="admin_token" not in st.session_state, use_container_width=True)
 
 left, right = st.columns([1.15, 1], gap="large")
 
@@ -173,6 +196,7 @@ if do_steer:
                 "mode": mode,
             },
             timeout=240.0,
+            token=st.session_state.admin_token,
         )
     except Exception as exc:
         st.session_state.steer_result = {"error": str(exc)}

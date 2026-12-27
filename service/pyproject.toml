@@ -57,6 +57,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.params.De
 "tests/conftest.py" = ["E402"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 pretty = true
 show_error_codes = true

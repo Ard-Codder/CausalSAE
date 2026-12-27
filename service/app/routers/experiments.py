@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Query, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Body, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.auth import require_admin
@@ -66,7 +68,7 @@ def list_experiments_route(
     responses={**RESP_AUTH, **RESP_ML},
 )
 def create_experiment_route(
-    body: ExperimentCreate,
+    body: Annotated[ExperimentCreate, Body(discriminator="kind")],
     db: Session = Depends(get_db),
     runtime: Runtime = Depends(get_runtime),
     settings: Settings = Depends(get_settings),
@@ -74,17 +76,17 @@ def create_experiment_route(
 ) -> DetectResponse | SteerResponse:
     if body.kind == "detect":
         return DetectResponse(
-            **run_detect(db, runtime, settings, body.text or "", body.concept, user_id=user.id)
+            **run_detect(db, runtime, settings, body.text, body.concept, user_id=user.id)
         )
     return SteerResponse(
         **run_steer(
             db,
             runtime,
             settings,
-            body.prompt or "",
+            body.prompt,
             body.concept,
-            float(body.strength or 0.0),
-            int(body.layer or 18),
+            body.strength,
+            body.layer,
             body.mode,
             user_id=user.id,
         )
